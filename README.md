@@ -62,6 +62,20 @@ The LLM judge is checked against 10 hand-labeled drafts and must agree on at lea
 
 Python · Streamlit · Groq (`openai/gpt-oss-120b`, free tier) · Tavily web search · Arize Phoenix tracing (optional). Also runs on Anthropic or OpenAI by changing one setting.
 
+## Running on Modal
+
+`modal_app.py` runs the same agent (no changes to `agent.py` or `evals.py`) on [Modal](https://modal.com):
+
+| Part | Modal feature |
+| --- | --- |
+| Draft one contact | `@app.function` container with API keys from a Modal Secret |
+| Batch of 30 contacts | `.map()`: one container per contact, timed against one-by-one |
+| Evals | The 8 checks run per contact in parallel; results saved to a Modal Volume |
+| LLM judge | Qwen3 30B (open weights) served with vLLM on an H100; scales to zero after 5 idle minutes |
+| Web page | FastAPI `@modal.asgi_app` with a public URL; long runs use `spawn()` and polling |
+
+`.github/workflows/deploy_modal.yml` deploys on every push to `main`.
+
 ## Run locally
 
 ```bash
